@@ -12,7 +12,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // Hidden series and writing get no page, so they never reach the sitemap.
   integrations: [sitemap()],
-  adapter: vercel({
+  adapter: process.env.PUBLIC_CLOUDFLARE_STATIC === "true" ? undefined : vercel({
     imageService: true,
     imagesConfig: {
       // Each width and format is a separately billed transformation.

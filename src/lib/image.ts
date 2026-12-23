@@ -1,7 +1,8 @@
 /**
- * Images live in Vercel Blob and are resized on request by Vercel Image
- * Optimization (/_vercel/image), at the widths in IMAGE_WIDTHS.
+ * Cloudflare visitor images are generated from committed public/media originals.
+ * Legacy Vercel builds retain the old on-demand optimizer.
  */
+import { createHash } from 'node:crypto';
 import dimensions from '../data/image-dimensions.json';
 import { IMAGE_WIDTHS } from './ids.mjs';
 
@@ -10,6 +11,11 @@ const QUALITY = 75;
 /** Resized image URL. In `astro dev` the original is used, because the optimizer only exists on Vercel. */
 export function imageUrl(src: string, width: number): string {
   if (import.meta.env.DEV) return src;
+  // Cloudflare serves generated static images, not on-demand optimizer calls.
+  if (import.meta.env.PUBLIC_CLOUDFLARE_STATIC === 'true') {
+    const digest = createHash('sha256').update(src).digest('hex').slice(0, 32);
+    return `/cloudflare-images/${digest}-${width}.webp`;
+  }
   return `/_vercel/image?url=${encodeURIComponent(src)}&w=${width}&q=${QUALITY}`;
 }
 

@@ -11,7 +11,7 @@ import probe from 'probe-image-size';
 
 const OUT = 'src/data/image-dimensions.json';
 const CONTENT = 'src/content';
-const URL_RE = /https?:\/\/[^\s"'<>)]+\.(?:jpe?g|png|webp|avif|gif)/gi;
+const URL_RE = /(?:https?:\/\/|\/media\/)[^\s"'<>)]+\.(?:jpe?g|png|webp|avif|gif)/gi;
 
 function contentFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
@@ -23,13 +23,22 @@ function contentFiles(dir) {
 
 const urls = new Set(contentFiles(CONTENT).flatMap((f) => fs.readFileSync(f, 'utf8').match(URL_RE) ?? []));
 const known = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
-const todo = [...urls].filter((u) => !known[u]);
+const todo = [...urls].filter((u) => !known[u] && !(process.env.SKIP_LEGACY_IMAGE_FETCH === "1" && !u.startsWith("/media/")));
 
 const failed = [];
 await Promise.all(
   todo.map(async (url) => {
     try {
-      const { width, height } = await probe(url, { timeout: 20000 });
+      const result = url.startsWith('/media/')
+        ? (() => {
+            const root = path.resolve('public/media');
+            const file = path.resolve('public', url.slice(1));
+            if (!file.startsWith(root + path.sep)) throw new Error('Invalid media path');
+            return probe.sync(fs.readFileSync(file));
+          })()
+        : await probe(url, { timeout: 20000 });
+      if (!result) throw new Error('Image dimensions unavailable');
+      const { width, height } = result;
       known[url] = { width, height };
     } catch (err) {
       failed.push(`${url} (${err.statusCode ?? err.message})`);

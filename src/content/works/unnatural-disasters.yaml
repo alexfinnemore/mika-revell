@@ -7,7 +7,7 @@ description: >
   From Hiroshima to the oil fields of Kuwait, each painting is a document of
   man's folly and Nature's fury. This series presents the viewer with a stark
   reality of the arrogance in the Anthropocene.
-coverImage: https://pbj78tn8g5vmaowa.public.blob.vercel-storage.com/2f20eb_00a0bda5b0cc4b3b9690e9a76d0a5b16-mv2_d_1919_1919_s_2.jpg
+coverImage: /media/de22f82e6f70f84d160a199d6733f64a.jpg
 order: 4
 artworks:
   - artwork: src/content/artworks/mushroom-cloud-cyan

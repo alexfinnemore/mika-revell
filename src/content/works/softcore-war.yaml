@@ -21,7 +21,7 @@ description: >
   competitive world.
 
   What alternative worlds could we create? What is holding us back?
-coverImage: https://pbj78tn8g5vmaowa.public.blob.vercel-storage.com/2f20eb_4356f98f34f6478493e7d17e848bf1ac-mv2.jpeg
+coverImage: /media/ffbf66551bce7feac3275a8523d8b5be.jpg
 order: 2
 artworks:
   - artwork: src/content/artworks/the-dreams-in-which-im-dying

@@ -38,6 +38,7 @@ const { values: opts, positionals } = parseArgs({
     year: { type: 'string' },
     medium: { type: 'string' },
     'dry-run': { type: 'boolean', default: false },
+    'cloudflare': { type: 'boolean', default: false },
   },
 });
 
@@ -95,20 +96,39 @@ console.log(`${dryRun ? '[dry run] ' : ''}Importing ${plan.length} image(s) into
 plan.forEach((p, i) => console.log(`  ${i + 1}. ${p.file}  ->  ${p.id}  ("${p.title}")`));
 if (dryRun) process.exit(0);
 
-if (!process.env.BLOB_READ_WRITE_TOKEN) fail('BLOB_READ_WRITE_TOKEN is not set. Run `vercel env pull .env` first.');
-const { put } = await import('@vercel/blob');
+const local = opts.cloudflare;
+if (!local && !process.env.BLOB_READ_WRITE_TOKEN) fail('BLOB_READ_WRITE_TOKEN is not set. Run `vercel env pull .env` first.');
+const put = local ? null : (await import('@vercel/blob')).put;
+if (local) {
+  // Import only artwork approved for public release. The repository and public
+  // media paths are public; unlisted images are not a private draft workflow.
+  const conflicts = plan.filter((p) => fs.existsSync(path.join('public/media', p.blobPath)));
+  if (conflicts.length) fail('A destination media file already exists; nothing imported.');
+  for (const p of plan) {
+    const source = path.join(folder, p.file);
+    if (fs.statSync(source).size >= 25 * 1024 * 1024) fail('A public image exceeds the Cloudflare static asset cap; resize it before import.');
+  }
+}
 
 // Upload everything first and only then write files, so a failed upload leaves the
 // repo untouched and the same command can simply be run again (it overwrites the
 // uploads from the failed attempt).
 for (const p of plan) {
-  const blob = await put(p.blobPath, fs.readFileSync(path.join(folder, p.file)), {
-    access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-  });
-  p.url = blob.url;
-  console.log(`  uploaded ${p.file}`);
+  if (local) {
+    const target = path.join('public/media', p.blobPath);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(folder, p.file), target);
+    p.url = '/media/' + p.blobPath;
+    console.log(`  copied ${p.file} to public media`);
+  } else {
+    const blob = await put(p.blobPath, fs.readFileSync(path.join(folder, p.file)), {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    p.url = blob.url;
+    console.log(`  uploaded ${p.file}`);
+  }
 }
 
 for (const p of plan) {
@@ -132,6 +152,6 @@ if (seriesExists) {
   fs.writeFileSync(seriesPath, doc.toString());
 }
 
-execFileSync(process.execPath, ['scripts/image-dimensions.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/image-dimensions.mjs'], { stdio: 'inherit', env: local ? { ...process.env, SKIP_LEGACY_IMAGE_FETCH: '1' } : process.env });
 console.log(`\nDone. Next: check titles, years and mediums in ${ARTWORKS}/, and the series in ${seriesPath}.`);
 if (!seriesExists) console.log('The new series is hidden until you remove `hidden: true`.');

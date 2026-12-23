@@ -1,11 +1,11 @@
-heroImage: 'https://pbj78tn8g5vmaowa.public.blob.vercel-storage.com/About1.avif'
+heroImage: '/media/c4882279aff15dd4dc19f0175589bbae.avif'
 heroImageAlt: Mika Revell portrait
 bio: >-
   Mika Revell (b. 1985, Sydney, Australia) is a Chinese-American multimedia artist. Her work sets symbols of power against objects of desire, contrasting the ominous and the alluring. Using pink pigments and polished finishes, she looks at how things are manufactured, who labors to make them, and how the global supply chain moves resources and human lives. Her sculptures, paintings, and installations ask how weapons and commodities shape what we want.
 
 
   Mika received her MA in Fine Art from Central Saint Martins, London, and has held residencies in Riyadh, Tokyo, Los Angeles, and Tulum, Mexico. Using her signature pink as a panacea, she employs satire and absurdity to expose the ways we package and accept a brutal and competitive world.
-secondImage: 'https://pbj78tn8g5vmaowa.public.blob.vercel-storage.com/About2.avif'
+secondImage: '/media/90fdb53002cba80ea5c0ae9caf886c00.avif'
 secondImageAlt: Artist in studio
 education:
   - degree: Master's in Clinical Psychology

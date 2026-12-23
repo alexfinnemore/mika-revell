@@ -10,10 +10,13 @@
     "test": "playwright test",
     "test:update-screenshots": "playwright test --update-snapshots",
     "images:dimensions": "node scripts/image-dimensions.mjs",
-    "images:import": "node --env-file-if-exists=.env scripts/import-images.mjs",
+    "images:import": "node scripts/import-images.mjs --cloudflare",
     "astro": "astro",
     "check:secrets": "gitleaks git . --log-opts=origin/master..HEAD --redact --no-banner",
-    "check:schema": "node scripts/check-schema.ts"
+    "check:schema": "node scripts/check-schema.ts",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
+    "images:import:cloudflare": "node scripts/import-images.mjs --cloudflare",
+    "images:import:vercel": "node --env-file-if-exists=.env scripts/import-images.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -32,7 +35,8 @@
     "@vercel/blob": "^2.8.0",
     "probe-image-size": "^7.4.0",
     "typescript": "^6.0.3",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "sharp": "0.35.5"
   },
   "engines": {
     "node": "24.x"

@@ -44,7 +44,7 @@ const imageUrlField = (name: string, label: string, opts: { required?: boolean }
   type: "string",
   name,
   label,
-  description: "Paste the Vercel Blob URL. Claude uploads new images for you (see AGENTS.md).",
+  description: "Paste the public /media/ path for an approved image (see AGENTS.md). The local image import command adds new media.",
   ...opts,
   ui: { component: ImageUrlField as any },
 });
@@ -63,6 +63,7 @@ const singleDocument = { allowedActions: { create: false, delete: false } };
 // Your hosting provider likely exposes this as an environment variable
 const branch =
   process.env.GITHUB_BRANCH ||
+  process.env.CF_PAGES_BRANCH ||
   process.env.VERCEL_GIT_COMMIT_REF ||
   process.env.HEAD ||
   "master";
@@ -93,7 +94,7 @@ export default defineConfig({
   },
   media: {
     tina: {
-      mediaRoot: "",
+      mediaRoot: "media",
       publicFolder: "public",
     },
   },
